@@ -7,13 +7,13 @@ function audit(tool: string, outcome: "success" | "error", started: number) {
   console.info(JSON.stringify({ type: "mcp_audit", tool, outcome, duration_ms: Date.now() - started, at: new Date().toISOString() }));
 }
 
-function register<T extends Record<string, z.ZodTypeAny>>(
-  server: McpServer, name: string, description: string, schema: T, handler: (args: z.infer<z.ZodObject<T>>) => Promise<unknown>,
+function register(
+  server: McpServer, name: string, description: string, schema: Record<string, z.ZodTypeAny>, handler: (args: any) => Promise<unknown>,
 ) {
-  server.tool(name, description, schema, async (args) => {
+  server.tool(name, description, schema, async (args: any) => {
     const started = Date.now();
     try {
-      const result = await handler(args as z.infer<z.ZodObject<T>>);
+      const result = await handler(args);
       audit(name, "success", started);
       return { content: [{ type: "text", text: JSON.stringify(result) }] };
     } catch (error) {
